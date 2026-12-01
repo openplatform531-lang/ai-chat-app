@@ -1,17 +1,12 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+브라우저에서 Gemini와 대화하고 MCP 서버를 연결하는 Next.js 호스트 클라이언트입니다. 세션은 Supabase(익명 인증 + RLS)에 저장합니다.
 
 ## Getting Started
 
-First, run the development server:
+개발 서버:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
