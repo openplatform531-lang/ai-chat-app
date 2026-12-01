@@ -99,7 +99,7 @@ export function ServerSidebar({
       <div className="shrink-0 border-t border-sidebar-border px-4 py-3 text-[11px] leading-4 text-muted-foreground">
         {storageWarning ? <p className="mb-1.5 text-destructive">{storageWarning}</p> : null}
         <p>
-          서버 목록은 이 브라우저에 저장됩니다. 환경 변수·헤더 비밀값은 이 탭이 열려 있는
+          서버 목록은 클라우드에 저장됩니다. 환경 변수·헤더 비밀값은 이 탭이 열려 있는
           동안만 유지되며, 탭을 닫으면 사라집니다. 공용 PC에 남기지 마세요.
         </p>
       </div>

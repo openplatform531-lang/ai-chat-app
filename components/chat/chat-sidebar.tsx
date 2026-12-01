@@ -121,7 +121,7 @@ export function ChatSidebar({
       </nav>
 
       <p className="shrink-0 border-t border-sidebar-border px-4 py-3 text-[11px] leading-4 text-muted-foreground">
-        최근 채팅 {MAX_SESSIONS}개까지 이 브라우저에 저장됩니다. 공용 PC에서는 민감한 내용을 입력하지 마세요.
+        최근 채팅 {MAX_SESSIONS}개까지 클라우드에 저장됩니다. 공용 PC에서는 민감한 내용을 입력하지 마세요.
       </p>
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
@@ -129,7 +129,7 @@ export function ChatSidebar({
           <AlertDialogHeader>
             <AlertDialogTitle>채팅을 삭제할까요?</AlertDialogTitle>
             <AlertDialogDescription>
-              &ldquo;{pendingDelete?.title}&rdquo; 대화가 이 브라우저에서 지워집니다. 되돌릴 수 없습니다.
+              &ldquo;{pendingDelete?.title}&rdquo; 대화가 클라우드에서 지워집니다. 되돌릴 수 없습니다.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

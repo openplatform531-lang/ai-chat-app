@@ -144,7 +144,7 @@ export function Composer({ streaming, storageWarning, onSend, onStop }: Composer
       >
         <ShieldAlert className="size-3 shrink-0" aria-hidden />
         {storageWarning ??
-          "공용 PC에서는 민감한 내용을 입력하지 마세요. 대화는 이 브라우저에 저장됩니다."}
+          "공용 PC에서는 민감한 내용을 입력하지 마세요. 대화는 계정(익명 세션)에 저장됩니다."}
       </p>
     </div>
   );
