@@ -9,6 +9,10 @@ export class AuthRequiredError extends Error {
   }
 }
 
+export type SignUpResult =
+  | { status: "signed_in"; user: User }
+  | { status: "confirm_email"; email: string };
+
 export function isEmailUser(user: User | null | undefined): user is User {
   if (!user) return false;
   if (user.is_anonymous) return false;
@@ -31,20 +35,50 @@ export async function requireEmailUser(): Promise<User> {
   return user;
 }
 
-export async function signInWithMagicLink(email: string): Promise<void> {
+function authRedirectTo() {
+  return `${window.location.origin}/auth/callback`;
+}
+
+export async function signUpWithPassword(
+  email: string,
+  password: string,
+): Promise<SignUpResult> {
   const trimmed = email.trim();
   if (!trimmed) throw new Error("이메일을 입력해 주세요.");
+  if (password.length < 6) throw new Error("비밀번호는 6자 이상이어야 합니다.");
 
   const supabase = getSupabaseBrowserClient();
-  const redirectTo = `${window.location.origin}/auth/callback`;
-  const { error } = await supabase.auth.signInWithOtp({
+  const { data, error } = await supabase.auth.signUp({
     email: trimmed,
-    options: {
-      emailRedirectTo: redirectTo,
-      shouldCreateUser: true,
-    },
+    password,
+    options: { emailRedirectTo: authRedirectTo() },
   });
   if (error) throw error;
+
+  if (isEmailUser(data.user) && data.session) {
+    return { status: "signed_in", user: data.user };
+  }
+  return { status: "confirm_email", email: trimmed };
+}
+
+export async function signInWithPassword(
+  email: string,
+  password: string,
+): Promise<User> {
+  const trimmed = email.trim();
+  if (!trimmed) throw new Error("이메일을 입력해 주세요.");
+  if (!password) throw new Error("비밀번호를 입력해 주세요.");
+
+  const supabase = getSupabaseBrowserClient();
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: trimmed,
+    password,
+  });
+  if (error) throw error;
+  if (!isEmailUser(data.user)) {
+    throw new AuthRequiredError("이메일 확인이 완료된 계정으로 로그인해 주세요.");
+  }
+  return data.user;
 }
 
 export async function signOut(): Promise<void> {

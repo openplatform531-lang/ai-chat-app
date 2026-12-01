@@ -6,8 +6,10 @@ import type { User } from "@supabase/supabase-js";
 import {
   getEmailUser,
   isEmailUser,
-  signInWithMagicLink,
+  signInWithPassword,
   signOut,
+  signUpWithPassword,
+  type SignUpResult,
 } from "@/lib/supabase/auth";
 import { resetSupabaseBootstrap } from "@/lib/supabase/bootstrap";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -15,7 +17,8 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 type AuthState = {
   ready: boolean;
   user: User | null;
-  sendMagicLink: (email: string) => Promise<void>;
+  signIn: (email: string, password: string) => Promise<void>;
+  signUp: (email: string, password: string) => Promise<SignUpResult>;
   logout: () => Promise<void>;
 };
 
@@ -48,8 +51,12 @@ export function useAuth(): AuthState {
     };
   }, []);
 
-  const sendMagicLink = useCallback(async (email: string) => {
-    await signInWithMagicLink(email);
+  const signIn = useCallback(async (email: string, password: string) => {
+    await signInWithPassword(email, password);
+  }, []);
+
+  const signUp = useCallback(async (email: string, password: string) => {
+    return signUpWithPassword(email, password);
   }, []);
 
   const logout = useCallback(async () => {
@@ -60,5 +67,5 @@ export function useAuth(): AuthState {
     window.location.href = `${window.location.origin}/`;
   }, []);
 
-  return { ready, user, sendMagicLink, logout };
+  return { ready, user, signIn, signUp, logout };
 }

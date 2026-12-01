@@ -25,7 +25,7 @@ export function AuthShell({ children }: AuthShellProps) {
   }
 
   if (!auth.user) {
-    return <AuthGate onSubmit={auth.sendMagicLink} />;
+    return <AuthGate onSignIn={auth.signIn} onSignUp={auth.signUp} />;
   }
 
   return <>{children({ user: auth.user, logout: auth.logout })}</>;

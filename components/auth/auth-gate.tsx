@@ -7,15 +7,21 @@ import { BrandMark } from "@/components/chat/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { SignUpResult } from "@/lib/supabase/auth";
+
+type AuthMode = "login" | "signup";
 
 type AuthGateProps = {
-  onSubmit: (email: string) => Promise<void>;
+  onSignIn: (email: string, password: string) => Promise<void>;
+  onSignUp: (email: string, password: string) => Promise<SignUpResult>;
 };
 
-export function AuthGate({ onSubmit }: AuthGateProps) {
+export function AuthGate({ onSignIn, onSignUp }: AuthGateProps) {
+  const [mode, setMode] = useState<AuthMode>("login");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [confirmEmail, setConfirmEmail] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(event: FormEvent) {
@@ -23,13 +29,25 @@ export function AuthGate({ onSubmit }: AuthGateProps) {
     setError(null);
     setPending(true);
     try {
-      await onSubmit(email);
-      setSent(true);
+      if (mode === "login") {
+        await onSignIn(email, password);
+        return;
+      }
+      const result = await onSignUp(email, password);
+      if (result.status === "confirm_email") {
+        setConfirmEmail(result.email);
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "메일을 보내지 못했습니다.");
+      setError(err instanceof Error ? err.message : "인증에 실패했습니다.");
     } finally {
       setPending(false);
     }
+  }
+
+  function switchMode(next: AuthMode) {
+    setMode(next);
+    setError(null);
+    setConfirmEmail(null);
   }
 
   return (
@@ -42,34 +60,37 @@ export function AuthGate({ onSubmit }: AuthGateProps) {
         <div className="flex flex-col items-center gap-3 text-center">
           <BrandMark />
           <div className="space-y-1">
-            <h1 className="text-lg font-semibold tracking-tight">이메일로 로그인</h1>
+            <h1 className="text-lg font-semibold tracking-tight">
+              {mode === "login" ? "로그인" : "회원가입"}
+            </h1>
             <p className="text-sm text-muted-foreground">
-              매직링크를 보내 드립니다. 메일 확인 후에만 채팅을 사용할 수 있습니다.
+              이메일과 비밀번호로 {mode === "login" ? "로그인" : "가입"}합니다. 가입 후 메일
+              확인이 필요합니다.
             </p>
           </div>
         </div>
 
-        {sent ? (
+        {confirmEmail ? (
           <div
             className="rounded-xl border border-border bg-muted/40 px-4 py-5 text-center"
             role="status"
           >
             <Mail className="mx-auto mb-2 size-5 text-muted-foreground" aria-hidden />
-            <p className="text-sm font-medium">메일을 확인해 주세요</p>
+            <p className="text-sm font-medium">이메일을 확인해 주세요</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">{email.trim()}</span>
-              으로 로그인 링크를 보냈습니다. 링크를 열면 이 앱으로 돌아옵니다.
+              <span className="font-medium text-foreground">{confirmEmail}</span>
+              으로 확인 메일을 보냈습니다. 링크를 연 뒤 로그인해 주세요.
             </p>
             <Button
               type="button"
               variant="ghost"
               className="mt-3"
               onClick={() => {
-                setSent(false);
-                setError(null);
+                setConfirmEmail(null);
+                switchMode("login");
               }}
             >
-              다른 이메일 사용
+              로그인으로
             </Button>
           </div>
         ) : (
@@ -87,14 +108,61 @@ export function AuthGate({ onSubmit }: AuthGateProps) {
                 disabled={pending}
               />
             </div>
+            <div className="space-y-2">
+              <Label htmlFor="auth-password">비밀번호</Label>
+              <Input
+                id="auth-password"
+                type="password"
+                autoComplete={mode === "login" ? "current-password" : "new-password"}
+                required
+                minLength={6}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="6자 이상"
+                disabled={pending}
+              />
+            </div>
             {error ? (
               <p className="text-sm text-destructive" role="alert">
                 {error}
               </p>
             ) : null}
-            <Button type="submit" className="w-full" disabled={pending || !email.trim()}>
-              {pending ? "보내는 중…" : "매직링크 받기"}
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={pending || !email.trim() || password.length < 6}
+            >
+              {pending
+                ? "처리 중…"
+                : mode === "login"
+                  ? "로그인"
+                  : "회원가입"}
             </Button>
+            <p className="text-center text-sm text-muted-foreground">
+              {mode === "login" ? (
+                <>
+                  계정이 없나요?{" "}
+                  <button
+                    type="button"
+                    className="underline underline-offset-2"
+                    onClick={() => switchMode("signup")}
+                  >
+                    회원가입
+                  </button>
+                </>
+              ) : (
+                <>
+                  이미 계정이 있나요?{" "}
+                  <button
+                    type="button"
+                    className="underline underline-offset-2"
+                    onClick={() => switchMode("login")}
+                  >
+                    로그인
+                  </button>
+                </>
+              )}
+            </p>
           </form>
         )}
       </div>

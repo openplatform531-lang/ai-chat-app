@@ -1,4 +1,4 @@
-브라우저에서 Gemini와 대화하고 MCP 서버를 연결하는 Next.js 호스트 클라이언트입니다. 세션은 Supabase(이메일 매직링크 인증 + RLS)에 저장합니다.
+브라우저에서 Gemini와 대화하고 MCP 서버를 연결하는 Next.js 호스트 클라이언트입니다. 세션은 Supabase(이메일+비밀번호 인증 + RLS)에 저장합니다.
 
 ## Getting Started
 
