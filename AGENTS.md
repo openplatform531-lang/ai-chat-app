@@ -32,22 +32,22 @@
 - 서버 로직은 App Router Route Handler에 둔다. 채팅 스트리밍을 구현할 경로는 `app/api/chat/stream`이며, 응답은 SSE로 보낸다.
 - 스트리밍 요청은 `AbortController`로 취소할 수 있게 한다.
 - 401, 403, 429, 5xx는 하나의 에러 형태와 사용자용 메시지로 변환한다. 재시도 동작을 함께 제공한다.
-- 채팅은 `chat_rooms` + `chat_messages`로 분리 저장한다(세션 최대 20개, `lib/chat/session-storage.ts`의 `MAX_SESSIONS`). 도구 결과 이미지는 Supabase Storage `chat-images` 버킷에 올리고 DB에는 URL만 둔다. MCP 서버 메타(비밀값 제외)·연결 복구 ID·도구 on/off도 Supabase에 두며, 익명 사용자(`signInAnonymously`) + RLS로 본인 행만 접근한다. 넘치면 오래된 방부터 지운다. MCP env/headers 비밀값은 `sessionStorage`에만 두어 같은 탭 새로고침 재연결에 쓰고, Supabase·`localStorage`·커밋·로그에는 넣지 않는다. 공용 PC에서 민감정보를 저장하지 말라는 경고를 보여 준다.
+- 채팅은 이메일 매직링크 로그인(확인 필수) 후에만 사용한다. `chat_rooms` + `chat_messages`로 분리 저장한다(세션 최대 20개, `lib/chat/session-storage.ts`의 `MAX_SESSIONS`). 도구 결과 이미지는 Supabase Storage `chat-images` 버킷에 올리고 DB에는 URL만 둔다. MCP 서버 메타(비밀값 제외)·연결 복구 ID·도구 on/off와 `profiles`도 Supabase에 두며, 확인된 이메일 사용자 + RLS로 본인 행만 접근한다(익명 세션 거부). 넘치면 오래된 방부터 지운다. MCP env/headers 비밀값은 `sessionStorage`에만 두어 같은 탭 새로고침 재연결에 쓰고, Supabase·`localStorage`·커밋·로그에는 넣지 않는다. 공용 PC에서 민감정보를 저장하지 말라는 경고를 보여 준다.
 - 상태는 컴포넌트 state와 작은 훅으로 충분할 때 전역 스토어를 추가하지 않는다.
 - 다른 모델은 Gemini 호출부를 어댑터로 감싼 뒤에만 추가한다.
 
 ### Don't
 
-- Anonymous auth 밖으로 이메일/OAuth 등 인증 UI·체계를 확장하지 않는다. 추가 모델 공급자도 요청된 MVP 밖으로 확장하지 않는다.
+- 인증은 이메일 매직링크(+ 확인 필수)만 사용한다. Anonymous·OAuth·비밀번호 가입 UI를 추가하지 않는다. 추가 모델 공급자도 요청된 MVP 밖으로 확장하지 않는다.
 - 제품 테마를 `prefers-color-scheme`로 구현하지 않는다. 다크 모드는 `app/globals.css`의 `.dark` 클래스다.
 - `app/layout.tsx`의 Geist CSS 변수와 `app/globals.css`의 `--font-sans` / `--font-mono` 매핑 중 한쪽만 바꾸지 않는다.
 - 존재하지 않는 스크립트를 가정하지 않는다. 채팅 화면은 `app/page.tsx`와 `components/chat`에 있고, 스트리밍 경로는 `app/api/chat/stream`이다.
 
 ## Project Context
 
-브라우저에서 Gemini와 대화하고 MCP 서버를 연결하는 호스트 클라이언트다. MVP는 서버 프록시 스트리밍과 Supabase(익명 인증 + RLS) 세션 저장을 포함한다.
+브라우저에서 Gemini와 대화하고 MCP 서버를 연결하는 호스트 클라이언트다. MVP는 서버 프록시 스트리밍과 Supabase(이메일 매직링크 인증 + RLS) 세션 저장을 포함한다.
 
-Tech stack: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4, shadcn/ui (`base-nova`, Base UI), Lucide, pnpm, Gemini API(서버 전용), Supabase(클라이언트 데이터 + Anonymous auth).
+Tech stack: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4, shadcn/ui (`base-nova`, Base UI), Lucide, pnpm, Gemini API(서버 전용), Supabase(클라이언트 데이터 + 이메일 매직링크 auth).
 
 배포 대상은 Vercel이다. Route Handler SSE가 동작해야 한다.
 

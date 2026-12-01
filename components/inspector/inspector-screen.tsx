@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { AuthShell } from "@/components/auth/auth-shell";
 import { BrandMark } from "@/components/chat/brand-mark";
 import { ConnectionBody } from "@/components/inspector/connection-body";
 import { ImportDialog } from "@/components/inspector/import-dialog";
@@ -25,6 +26,14 @@ import { CONFIG_FILE_NAME, serializeConfigFile } from "@/lib/mcp/config-file";
 import type { McpServerConfig } from "@/lib/mcp/types";
 
 export function InspectorScreen() {
+  return (
+    <AuthShell>
+      {() => <AuthenticatedInspector />}
+    </AuthShell>
+  );
+}
+
+function AuthenticatedInspector() {
   useMcpLifecycle();
   const inspector = useInspector();
   const { servers, selected } = inspector;

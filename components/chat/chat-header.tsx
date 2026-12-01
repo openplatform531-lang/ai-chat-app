@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PanelLeft, Plug, SquarePen } from "lucide-react";
+import { LogOut, PanelLeft, Plug, SquarePen } from "lucide-react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -11,18 +11,22 @@ import { cn } from "@/lib/utils";
 type ChatHeaderProps = {
   title: string;
   modelName: string;
+  userEmail: string;
   canReset: boolean;
   sidebarCollapsed: boolean;
   onNewChat: () => void;
+  onLogout: () => void | Promise<void>;
   onOpenSidebar: () => void;
 };
 
 export function ChatHeader({
   title,
   modelName,
+  userEmail,
   canReset,
   sidebarCollapsed,
   onNewChat,
+  onLogout,
   onOpenSidebar,
 }: ChatHeaderProps) {
   const mobileOnly = !sidebarCollapsed && "md:hidden";
@@ -116,6 +120,24 @@ export function ChatHeader({
             disabled={!canReset}
           >
             <SquarePen />
+          </Button>
+          <span
+            className="hidden max-w-36 truncate text-[11px] text-muted-foreground sm:inline"
+            title={userEmail}
+          >
+            {userEmail}
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="로그아웃"
+            title="로그아웃"
+            onClick={() => {
+              void onLogout();
+            }}
+          >
+            <LogOut />
           </Button>
         </div>
       </div>

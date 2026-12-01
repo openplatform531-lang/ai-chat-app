@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { User } from "@supabase/supabase-js";
 
+import { AuthShell } from "@/components/auth/auth-shell";
 import { BrandMark } from "@/components/chat/brand-mark";
 import { ChatHeader } from "@/components/chat/chat-header";
 import { ChatSidebar } from "@/components/chat/chat-sidebar";
@@ -16,7 +18,23 @@ type ChatScreenProps = {
   modelName: string;
 };
 
-export function ChatScreen({ modelName: defaultModelName }: ChatScreenProps) {
+export function ChatScreen({ modelName }: ChatScreenProps) {
+  return (
+    <AuthShell>
+      {(auth) => <AuthenticatedChat modelName={modelName} user={auth.user} onLogout={auth.logout} />}
+    </AuthShell>
+  );
+}
+
+function AuthenticatedChat({
+  modelName: defaultModelName,
+  user,
+  onLogout,
+}: {
+  modelName: string;
+  user: User;
+  onLogout: () => Promise<void>;
+}) {
   useMcpLifecycle();
   const chat = useChatSession(defaultModelName);
   const { streaming, stop, modelName } = chat;
@@ -95,9 +113,11 @@ export function ChatScreen({ modelName: defaultModelName }: ChatScreenProps) {
         <ChatHeader
           title={chat.session.messages.length > 0 ? chat.session.title : "새 채팅"}
           modelName={modelName}
+          userEmail={user.email ?? ""}
           canReset={chat.session.messages.length > 0}
           sidebarCollapsed={sidebarCollapsed}
           onNewChat={chat.newChat}
+          onLogout={onLogout}
           onOpenSidebar={() => {
             if (isDesktop()) setSidebarCollapsed(false);
             else setSidebarOpen(true);
