@@ -81,6 +81,13 @@ export async function signInWithPassword(
   return data.user;
 }
 
+export async function updatePassword(password: string): Promise<void> {
+  if (password.length < 6) throw new Error("비밀번호는 6자 이상이어야 합니다.");
+  const supabase = getSupabaseBrowserClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw error;
+}
+
 export async function signOut(): Promise<void> {
   const supabase = getSupabaseBrowserClient();
   const { error } = await supabase.auth.signOut();

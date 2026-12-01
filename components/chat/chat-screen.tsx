@@ -21,7 +21,7 @@ type ChatScreenProps = {
 export function ChatScreen({ modelName }: ChatScreenProps) {
   return (
     <AuthShell>
-      {(auth) => <AuthenticatedChat modelName={modelName} user={auth.user} onLogout={auth.logout} />}
+      {(auth) => <AuthenticatedChat modelName={modelName} user={auth.user} />}
     </AuthShell>
   );
 }
@@ -29,11 +29,9 @@ export function ChatScreen({ modelName }: ChatScreenProps) {
 function AuthenticatedChat({
   modelName: defaultModelName,
   user,
-  onLogout,
 }: {
   modelName: string;
   user: User;
-  onLogout: () => Promise<void>;
 }) {
   useMcpLifecycle();
   const chat = useChatSession(defaultModelName);
@@ -117,7 +115,6 @@ function AuthenticatedChat({
           canReset={chat.session.messages.length > 0}
           sidebarCollapsed={sidebarCollapsed}
           onNewChat={chat.newChat}
-          onLogout={onLogout}
           onOpenSidebar={() => {
             if (isDesktop()) setSidebarCollapsed(false);
             else setSidebarOpen(true);

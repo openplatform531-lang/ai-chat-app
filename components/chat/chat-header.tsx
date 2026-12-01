@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogOut, PanelLeft, Plug, SquarePen } from "lucide-react";
+import { PanelLeft, Plug, SquarePen, UserRound } from "lucide-react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -15,7 +15,6 @@ type ChatHeaderProps = {
   canReset: boolean;
   sidebarCollapsed: boolean;
   onNewChat: () => void;
-  onLogout: () => void | Promise<void>;
   onOpenSidebar: () => void;
 };
 
@@ -26,7 +25,6 @@ export function ChatHeader({
   canReset,
   sidebarCollapsed,
   onNewChat,
-  onLogout,
   onOpenSidebar,
 }: ChatHeaderProps) {
   const mobileOnly = !sidebarCollapsed && "md:hidden";
@@ -121,24 +119,14 @@ export function ChatHeader({
           >
             <SquarePen />
           </Button>
-          <span
-            className="hidden max-w-36 truncate text-[11px] text-muted-foreground sm:inline"
-            title={userEmail}
+          <Link
+            href="/me"
+            title={userEmail ? `마이페이지 (${userEmail})` : "마이페이지"}
+            aria-label="마이페이지"
+            className={buttonVariants({ variant: "ghost", size: "icon" })}
           >
-            {userEmail}
-          </span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="로그아웃"
-            title="로그아웃"
-            onClick={() => {
-              void onLogout();
-            }}
-          >
-            <LogOut />
-          </Button>
+            <UserRound />
+          </Link>
         </div>
       </div>
     </header>

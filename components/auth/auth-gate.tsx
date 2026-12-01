@@ -64,8 +64,7 @@ export function AuthGate({ onSignIn, onSignUp }: AuthGateProps) {
               {mode === "login" ? "로그인" : "회원가입"}
             </h1>
             <p className="text-sm text-muted-foreground">
-              이메일과 비밀번호로 {mode === "login" ? "로그인" : "가입"}합니다. 가입 후 메일
-              확인이 필요합니다.
+              이메일과 비밀번호로 {mode === "login" ? "로그인" : "가입"}합니다.
             </p>
           </div>
         </div>
